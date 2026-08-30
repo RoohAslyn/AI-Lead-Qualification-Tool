@@ -95,9 +95,9 @@ export default function QualifyPage() {
             returns a qualification, its reasoning, what&rsquo;s missing, and what to do next.
           </p>
 
-          <Link href="/" className="back-link" style={{ marginTop: 0 }}>
-            ← Back to dashboard
-          </Link>
+        <a href="/" className="back-link" style={{ marginTop: 0 }}>
+  ← Back to dashboard
+</a>
         </header>
 
         <div className="main-col">
