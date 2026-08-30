@@ -91,7 +91,7 @@ export default function QualifyPage() {
           </div>
           <h1>Qualify a lead</h1>
           <p className="subhead">
-            Enter what the prospect told you. Claude reviews it like an experienced rep and
+            Enter what the prospect told you. Gemini reviews it like an experienced rep and
             returns a qualification, its reasoning, what&rsquo;s missing, and what to do next.
           </p>
 
@@ -183,7 +183,7 @@ export default function QualifyPage() {
                 {status === "loading" ? "Analyzing lead…" : "Qualify lead"}
               </button>
               {status === "loading" && (
-                <span className="loading-note">Sending to Claude for review</span>
+                <span className="loading-note">Sending to Gemini for review</span>
               )}
             </div>
           </form>

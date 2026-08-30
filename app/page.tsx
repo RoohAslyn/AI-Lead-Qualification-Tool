@@ -26,7 +26,7 @@ export default async function Home() {
         <h1 className="hero-title">AI Lead Qualification Tool</h1>
         <p className="hero-subhead">
           Enter what an inbound prospect told you — company, service, budget, goal —
-          and Claude reviews it the way an experienced sales rep would: a High, Medium,
+          and Gemini reviews it the way an experienced sales rep would: a High, Medium,
           or Low qualification, its reasoning, what&rsquo;s missing, and the recommended
           next step. Every result is logged below.
         </p>
