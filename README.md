@@ -4,7 +4,8 @@ An AI-powered tool that helps a sales team triage inbound leads. A user enters
 basic details about a prospect (company, website, service, budget, goal) and
 Claude reviews it like an experienced rep: it returns a **High / Medium / Low**
 qualification, its reasoning, what information is missing, and a recommended
-next action. Every submission and its result is saved to a database.
+next action. Every submission and its result is saved to a database, and a
+`/leads` dashboard shows the full history.
 
 ## How it works
 
@@ -93,10 +94,15 @@ event (input + output), which keeps every submission auditable on its own.
 npm install
 cp .env.example .env.local
 # fill in ANTHROPIC_API_KEY (get one at console.anthropic.com)
-# fill in DATABASE_URL (see "Deploying" below for the easiest way to get one)
+# fill in DATABASE_URL (create a free database at https://neon.tech and
+# copy its connection string)
 npm run db:push   # creates the leads table
 npm run dev        # http://localhost:3000
 ```
+
+drizzle-kit (used by `db:push`) runs outside of Next.js, so it doesn't read
+`.env.local` automatically the way `next dev` does — `drizzle.config.ts`
+loads it explicitly via the `dotenv` package for this reason.
 
 ## Deploying (Vercel + Neon)
 
@@ -127,9 +133,12 @@ resume).
 app/
   page.tsx              # form + result UI (client component)
   globals.css           # design tokens + styles
+  leads/page.tsx         # dashboard: every past lead, newest first (server component)
   api/qualify/route.ts   # validates input, calls Claude, saves to DB
+  api/leads/route.ts     # GET: returns all leads as JSON
 lib/
   qualifyLead.ts         # Claude prompt + call + response parsing
+  leads.ts               # shared queries: getAllLeads, getLeadCounts
   schema.ts              # Drizzle table definition
   db.ts                  # Neon/Drizzle client
 drizzle.config.ts

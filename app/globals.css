@@ -171,6 +171,120 @@ h1 {
   min-width: 0;
 }
 
+.nav-link {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  text-decoration: none;
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  padding: 7px 14px;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.back-link {
+  display: inline-block;
+  margin-top: 28px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.back-link:hover {
+  color: var(--accent);
+}
+
+.counts-panel {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.counts-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+}
+
+.counts-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-muted);
+}
+
+.counts-value {
+  font-family: var(--font-mono);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.counts-total {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+
+.counts-total .counts-label {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.counts-total .counts-value {
+  font-size: 15px;
+}
+
+.lead-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.lead-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.lead-input-item {
+  font-size: 13px;
+  color: var(--text);
+  background: rgba(9, 11, 14, 0.4);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 7px 12px;
+}
+
+.lead-input-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5c6272;
+  margin-right: 8px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 56px 32px;
+}
+
 .panel {
   background: linear-gradient(180deg, var(--panel) 0%, #191d25 100%);
   border: 1px solid var(--hairline);
@@ -406,6 +520,19 @@ button.submit:disabled {
   width: 7px;
   height: 7px;
   border-radius: 50%;
+}
+
+.badge-dot.High {
+  background: var(--high);
+  box-shadow: 0 0 8px rgba(76, 174, 109, 0.6);
+}
+.badge-dot.Medium {
+  background: var(--medium);
+  box-shadow: 0 0 8px rgba(232, 163, 61, 0.6);
+}
+.badge-dot.Low {
+  background: var(--low);
+  box-shadow: 0 0 8px rgba(226, 89, 107, 0.6);
 }
 
 .badge.High {

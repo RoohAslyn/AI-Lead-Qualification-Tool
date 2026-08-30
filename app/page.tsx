@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, FormEvent } from "react";
+import Link from "next/link";
 
 interface FormState {
   company: string;
@@ -103,6 +104,10 @@ export default function Home() {
               <span className="header-meta-value">High / Medium / Low</span>
             </div>
           </div>
+
+          <Link href="/leads" className="nav-link" style={{ display: "inline-block", marginTop: 28 }}>
+            View lead history →
+          </Link>
         </header>
 
         <div className="main-col">
