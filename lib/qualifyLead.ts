@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI, SchemaType } from "@google/generative-ai";
+import { GoogleGenerativeAI, SchemaType, ResponseSchema } from "@google/generative-ai";
 
 export interface LeadInput {
   company: string;
@@ -42,7 +42,7 @@ empty array if nothing meaningful is missing.`;
 // JSON text and hoping it complies, we declare the exact shape we want and
 // the API guarantees a matching response — no fence-stripping or "did it
 // actually return valid JSON" defensive parsing needed.
-const responseSchema = {
+const responseSchema: ResponseSchema = {
   type: SchemaType.OBJECT,
   properties: {
     qualification: {
@@ -63,7 +63,7 @@ const responseSchema = {
     },
   },
   required: ["qualification", "reasoning", "missingInfo", "nextAction"],
-} as const;
+}
 
 const model = genAI.getGenerativeModel({
   model: "gemini-3.6-flash",
