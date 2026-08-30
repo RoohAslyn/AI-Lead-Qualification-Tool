@@ -1,4 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { GoogleGenerativeAI, SchemaType } from "@google/generative-ai";
 
 export interface LeadInput {
   company: string;
@@ -15,9 +15,7 @@ export interface QualificationResult {
   nextAction: string;
 }
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-});
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
 const SYSTEM_PROMPT = `You are an experienced B2B sales qualification analyst. \
 You review inbound leads submitted through a "get in touch" form and give the \
@@ -36,18 +34,45 @@ should be called out, not ignored or guessed at.
 Be direct and concise. Do not be flattering or overly generous — a lead with no \
 budget and a vague goal should be rated Low even if the company name sounds real.
 
-Respond ONLY with a single JSON object, no prose before or after it, matching \
-exactly this shape:
-{
-  "qualification": "High" | "Medium" | "Low",
-  "reasoning": "2-3 sentences explaining the rating, referencing specific inputs",
-  "missingInfo": ["short phrase", "short phrase"],
-  "nextAction": "one concrete, specific recommended next step for the sales rep"
-}
-
 "missingInfo" should list concrete fields or details that would sharpen the \
 qualification (e.g. "No budget provided", "Timeline not specified"). Return an \
 empty array if nothing meaningful is missing.`;
+
+// Gemini's structured-output mode: instead of asking the model to return raw
+// JSON text and hoping it complies, we declare the exact shape we want and
+// the API guarantees a matching response — no fence-stripping or "did it
+// actually return valid JSON" defensive parsing needed.
+const responseSchema = {
+  type: SchemaType.OBJECT,
+  properties: {
+    qualification: {
+      type: SchemaType.STRING,
+      enum: ["High", "Medium", "Low"],
+    },
+    reasoning: {
+      type: SchemaType.STRING,
+      description: "2-3 sentences explaining the rating, referencing specific inputs",
+    },
+    missingInfo: {
+      type: SchemaType.ARRAY,
+      items: { type: SchemaType.STRING },
+    },
+    nextAction: {
+      type: SchemaType.STRING,
+      description: "One concrete, specific recommended next step for the sales rep",
+    },
+  },
+  required: ["qualification", "reasoning", "missingInfo", "nextAction"],
+} as const;
+
+const model = genAI.getGenerativeModel({
+  model: "gemini-3.6-flash",
+  systemInstruction: SYSTEM_PROMPT,
+  generationConfig: {
+    responseMimeType: "application/json",
+    responseSchema,
+  },
+});
 
 function buildUserMessage(lead: LeadInput): string {
   return [
@@ -60,30 +85,17 @@ function buildUserMessage(lead: LeadInput): string {
 }
 
 /**
- * Sends a lead's form submission to Claude and returns a structured
+ * Sends a lead's form submission to Gemini and returns a structured
  * qualification. Throws on network/API failure or malformed model output —
  * callers are expected to catch and surface a user-facing error.
  */
 export async function qualifyLead(lead: LeadInput): Promise<QualificationResult> {
-  const response = await anthropic.messages.create({
-    model: "claude-sonnet-4-5",
-    max_tokens: 600,
-    system: SYSTEM_PROMPT,
-    messages: [{ role: "user", content: buildUserMessage(lead) }],
-  });
-
-  const textBlock = response.content.find((block) => block.type === "text");
-  if (!textBlock || textBlock.type !== "text") {
-    throw new Error("Model returned no text content.");
-  }
-
-  // Model is instructed to return raw JSON, but strip code fences defensively
-  // in case it wraps the response in ```json ... ```.
-  const cleaned = textBlock.text.replace(/```json|```/g, "").trim();
+  const result = await model.generateContent(buildUserMessage(lead));
+  const text = result.response.text();
 
   let parsed: unknown;
   try {
-    parsed = JSON.parse(cleaned);
+    parsed = JSON.parse(text);
   } catch {
     throw new Error("Could not parse model response as JSON.");
   }
